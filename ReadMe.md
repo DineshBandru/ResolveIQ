@@ -1,393 +1,176 @@
 # ResolveIQ — Intelligent IT Incident Management System
 
-> A 60-minute collaborative full-stack development challenge.
+## Project Overview
 
-| Parameter | Description |
-|---|---|
-| Project | ResolveIQ |
-| Domain | Enterprise IT Service Management |
-| Development Duration | 60 Minutes |
-| Team Size | 3 Developers |
-| Difficulty | Intermediate |
-| Architecture | Modular Monolithic Architecture |
-| Technology Stack | MERN |
-| Project Status | Planned / Under Development |
+ResolveIQ is a frontend-only IT incident management application developed as a 60-minute collaborative practice challenge by three developers.
 
----
+The application demonstrates HTML5, CSS3, JavaScript, Bootstrap, DOM manipulation and browser-based data persistence.
 
-## 1. Problem Statement
+## Problem Statement
 
-Organizations face challenges in managing employee IT support requests, incident classification, engineer allocation and timely issue resolution.
+Organizations require an efficient platform to report, classify, assign and track employee IT incidents.
 
-Manual incident management can lead to delayed responses, inappropriate ticket prioritization, inefficient resource utilization and limited operational visibility.
+ResolveIQ simplifies incident management through rule-based classification, priority calculation, engineer assignment, SLA tracking and dashboard analytics.
 
-ResolveIQ aims to develop a centralized platform that automatically classifies technical incidents, calculates their priority, assigns suitable support engineers, tracks resolution deadlines and provides an administrative dashboard.
+## Technology Stack
 
----
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap 5
+- Browser localStorage
+- Git and GitHub
 
-## 2. Project Objectives
+## Architecture
 
-- Develop a functional full-stack application within 60 minutes.
-- Implement REST API communication.
-- Automate incident classification and prioritization.
-- Assign incidents based on engineer expertise and workload.
-- Track ticket status and resolution deadlines.
-- Display incident statistics through a dashboard.
-- Demonstrate effective GitHub collaboration.
+    Dashboard Page
+    Ticket Creation Page
+    Ticket Management Page
+             |
+             v
+    JavaScript Business Logic
+             |
+             v
+       Shared storage.js
+             |
+             v
+        Browser localStorage
 
----
+No backend, REST API or external database is required.
 
-## 3. Project Scope
+## Web Pages
 
-### Mandatory Features
+| Page | File | Functionality |
+|---|---|---|
+| Dashboard | index.html | Incident statistics and recent tickets |
+| Create Ticket | create.html | Ticket submission and automatic classification |
+| Manage Tickets | tickets.html | View, search, filter and update tickets |
 
-- Create support tickets.
-- Retrieve and display tickets.
-- Automatic incident classification.
-- Automatic priority calculation.
-- Automatic engineer assignment.
-- SLA deadline calculation.
+## Team Responsibilities
+
+### Developer 1 — Dashboard
+
+Branch: feature/dashboard
+
+- Common navigation bar and styling.
+- Dashboard statistic cards.
+- Recent incidents.
+- Statistics calculated from localStorage.
+
+### Developer 2 — Ticket Creation
+
+Branch: feature/ticket-creation
+
+- Ticket submission form.
+- Form validation.
+- Incident classification.
+- Priority calculation.
+- Engineer assignment.
+- SLA deadline generation.
+- Ticket storage.
+
+### Developer 3 — Ticket Management
+
+Branch: feature/ticket-management
+
+- Dynamic ticket table.
+- Search and filters.
 - Ticket status updates.
-- Dashboard statistics.
+- Ticket details modal.
+- GitHub integration and testing.
 
-### Optional Features
-
-Implement only if sufficient time remains:
-
-- Ticket search and filtering.
-- Category-based charts.
-- Responsive UI.
-- Overdue ticket highlighting.
-
-### Out of Scope
-
-- Login and registration.
-- JWT authentication.
-- Role-based authorization.
-- Email notifications.
-- External AI APIs.
-- Microservices.
-- Real-time WebSocket communication.
-- Production-grade deployment.
-
----
-
-## 4. Technology Stack
-
-| Component | Technology |
-|---|---|
-| Frontend | React.js + Vite |
-| Styling | CSS |
-| Navigation | React Router |
-| API Communication | Axios |
-| Backend | Node.js + Express.js |
-| Database | MongoDB |
-| ODM | Mongoose |
-| Fallback Storage | JavaScript Array |
-| Automation | JavaScript |
-| API Testing | Postman / curl |
-| Version Control | Git and GitHub |
-
----
-
-## 5. System Architecture
-
-    +------------------------------------+
-    |         APPLICATION USERS          |
-    |    Employee / Engineer / Admin     |
-    +------------------+-----------------+
-                       |
-                       v
-    +------------------------------------+
-    |          REACT FRONTEND            |
-    |                                    |
-    |  Dashboard                         |
-    |  Create Ticket                     |
-    |  Manage Tickets                    |
-    +------------------+-----------------+
-                       |
-                  REST API
-                       |
-                       v
-    +------------------------------------+
-    |          EXPRESS BACKEND           |
-    |                                    |
-    |  Request Validation                |
-    |  Ticket Management                 |
-    |  Dashboard Statistics              |
-    +-----------+------------------------+
-                |
-                v
-    +------------------------------------+
-    |          AUTOMATION ENGINE         |
-    |                                    |
-    |  Incident Classification           |
-    |  Priority Calculation              |
-    |  Engineer Assignment                |
-    |  SLA Calculation                    |
-    +------------------+-----------------+
-                       |
-                       v
-    +------------------------------------+
-    |        MONGODB DATABASE            |
-    |                                    |
-    |          Tickets Collection        |
-    +------------------------------------+
-
-The backend communicates with MongoDB using Mongoose.
-
-If MongoDB is unavailable, the team can temporarily use an in-memory JavaScript array.
-
----
-
-## 6. Application Workflow
-
-    Employee Reports Incident
-               |
-               v
-    Validate Input Fields
-               |
-               v
-    Automatically Classify Incident
-               |
-               v
-    Calculate Incident Priority
-               |
-               v
-    Assign Suitable Engineer
-               |
-               v
-    Calculate SLA Deadline
-               |
-               v
-    Store Ticket in Database
-               |
-               v
-    Display Ticket in Management Page
-               |
-               v
-    Engineer Updates Ticket Status
-               |
-               v
-    Dashboard Statistics Updated
-
----
-
-## 7. Team Responsibilities
-
-### Developer 1 — Frontend Development
-
-Branch: `feature/frontend`
-
-Responsibilities:
-
-- Initialize frontend components.
-- Create navigation bar.
-- Develop ticket creation form.
-- Display tickets in a table.
-- Implement status update functionality.
-- Develop dashboard statistic cards.
-- Integrate backend APIs.
-- Handle loading and error messages.
-
-File ownership:
-
-    client/
-
-### Developer 2 — Backend Development
-
-Branch: `feature/backend`
-
-Responsibilities:
-
-- Configure Express server.
-- Configure MongoDB connection.
-- Create ticket schema.
-- Implement REST API endpoints.
-- Validate incoming requests.
-- Implement ticket status updates.
-- Calculate dashboard statistics.
-- Integrate automation functions.
-- Test backend endpoints.
-
-File ownership:
-
-    server/index.js
-    server/routes/
-    server/models/
-    server/package.json
-
-### Developer 3 — Automation and Integration
-
-Branch: `feature/automation`
-
-Responsibilities:
-
-- Implement incident classification.
-- Implement priority calculation.
-- Implement engineer assignment.
-- Implement SLA calculation.
-- Coordinate API contracts.
-- Review pull requests.
-- Merge feature branches.
-- Conduct end-to-end testing.
-- Prepare final demonstration.
-
-File ownership:
-
-    server/services/
-    README.md
-
----
-
-## 8. Repository Structure
+## Repository Structure
 
     ResolveIQ/
-    |
-    |-- client/
-    |   |-- src/
-    |   |   |-- components/
-    |   |   |   |-- Navbar.jsx
-    |   |   |-- pages/
-    |   |   |   |-- Dashboard.jsx
-    |   |   |   |-- CreateTicket.jsx
-    |   |   |   |-- Tickets.jsx
-    |   |   |-- api.js
-    |   |   |-- App.jsx
-    |   |   |-- main.jsx
-    |   |   |-- index.css
-    |   |-- package.json
-    |
-    |-- server/
-    |   |-- models/
-    |   |   |-- Ticket.js
-    |   |-- routes/
-    |   |   |-- tickets.js
-    |   |-- services/
-    |   |   |-- automation.js
-    |   |-- index.js
-    |   |-- .env.example
-    |   |-- package.json
-    |
-    |-- .gitignore
+    |-- index.html
+    |-- create.html
+    |-- tickets.html
+    |-- css/
+    |   |-- common.css
+    |   |-- dashboard.css
+    |   |-- create.css
+    |   |-- tickets.css
+    |-- js/
+    |   |-- storage.js
+    |   |-- dashboard.js
+    |   |-- create.js
+    |   |-- automation.js
+    |   |-- tickets.js
+    |-- assets/
     |-- README.md
 
-Avoid unnecessary architectural layers due to the limited development time.
+## Shared Data Contract
 
----
+Storage key: resolveiq_tickets
 
-## 9. Database Schema
+Each ticket contains:
 
-Collection: `tickets`
+- id
+- employeeName
+- title
+- description
+- urgency
+- category
+- priority
+- assignedTo
+- status
+- createdAt
+- dueAt
 
-| Field | Type | Description |
-|---|---|---|
-| _id | ObjectId | Unique identifier |
-| title | String | Incident title |
-| description | String | Incident description |
-| employeeName | String | Employee reporting issue |
-| urgency | String | LOW, MEDIUM or HIGH |
-| category | String | Automatically calculated |
-| priority | String | Automatically calculated |
-| assignedTo | String | Assigned engineer |
-| status | String | Current ticket status |
-| dueAt | Date | SLA deadline |
-| createdAt | Date | Creation timestamp |
-| updatedAt | Date | Last modification |
+Shared JavaScript functions:
 
-Default status: `OPEN`
+- getTickets()
+- saveTickets(tickets)
+- addTicket(ticket)
+- updateTicketStatus(id, status)
 
-Supported statuses:
+## Incident Lifecycle
 
-    OPEN → IN_PROGRESS → RESOLVED
+OPEN → IN_PROGRESS → RESOLVED
 
-The backend must validate status transitions.
+## Implementation Plan
 
----
+### Step 1 — Repository Initialization (0–5 Minutes)
 
-## 10. Automation Engine
+- Create shared repository.
+- Invite collaborators.
+- Create common folder structure.
+- Finalize ticket data contract.
+- Implement shared storage functions.
+- Create individual feature branches.
 
-File: `server/services/automation.js`
+### Step 2 — Initial Development (5–15 Minutes)
 
-The automation developer must export four functions using ES modules:
+- Developer 1 creates navbar and dashboard layout.
+- Developer 2 creates ticket submission form.
+- Developer 3 creates ticket management table.
 
-    classifyTicket(title, description)
+### Step 3 — JavaScript Logic (15–25 Minutes)
 
-    calculatePriority(category, urgency)
+- Developer 1 implements dashboard calculations.
+- Developer 2 implements classification and priority logic.
+- Developer 3 retrieves and renders stored tickets.
 
-    assignEngineer(category, tickets)
+### Step 4 — Complete Features (25–35 Minutes)
 
-    calculateSLA(priority, createdAt)
+- Developer 1 displays recent and overdue incidents.
+- Developer 2 implements engineer assignment and SLA calculation.
+- Developer 3 implements status updates, search and filters.
 
-These function names and parameters must not be changed without informing the backend developer.
+### Step 5 — Individual Testing (35–40 Minutes)
 
-### 10.1 Incident Classification
+- Test individual modules.
+- Fix obvious errors.
+- Verify localStorage operations.
+- Commit completed changes.
 
-Combine the incident title and description, convert them to lowercase and identify matching keywords.
+### Step 6 — GitHub Contributions (40–45 Minutes)
 
-| Keywords | Category |
-|---|---|
-| vpn, wifi, wi-fi, internet, network | NETWORK |
-| laptop, keyboard, battery, monitor | HARDWARE |
-| application, crash, installation | SOFTWARE |
-| password, login, locked | ACCESS |
-| phishing, malware, suspicious | SECURITY |
-| No matching keywords | OTHER |
+Each developer pushes their feature branch and creates a pull request targeting main.
 
-If multiple categories match, use the category with the most matching keywords.
+### Step 7 — Integration (45–50 Minutes)
 
-Use a fixed category order to resolve ties.
+Merge branches in the following order:
 
-### 10.2 Priority Calculation
-
-| Condition | Priority |
-|---|---|
-| SECURITY category with HIGH urgency | CRITICAL |
-| HIGH urgency | HIGH |
-| MEDIUM urgency | MEDIUM |
-| LOW urgency | LOW |
-
-This is a deterministic rule-based algorithm and does not require an AI API.
-
-### 10.3 Engineer Assignment
-
-Use predefined fictional engineers.
-
-    const engineers = [
-      {
-        name: "Engineer A",
-        skills: ["NETWORK", "SECURITY"]
-      },
-      {
-        name: "Engineer B",
-        skills: ["SOFTWARE", "ACCESS", "NETWORK"]
-      },
-      {
-        name: "Engineer C",
-        skills: ["HARDWARE", "OTHER", "SOFTWARE"]
-      }
-    ];
-
-Assignment procedure:
-
-1. Identify the incident category.
-2. Filter engineers with matching skills.
-3. Count unresolved tickets assigned to each eligible engineer.
-4. Select the engineer with the lowest workload.
-5. Break ties using engineer name.
-6. Return `Unassigned` if no eligible engineer exists.
-
-Active tickets include OPEN and IN_PROGRESS tickets.
-
-### 10.4 SLA Calculation
-
-| Priority | Resolution Deadline |
-|---|---|
-| CRITICAL | 4 Hours |
-| HIGH | 8 Hours |
-| MEDIUM | 24 Hours |
-| LOW | 72 Hours |
-
-Formula:
-
-    dueAt = createdAt + SLA Duration
+1. feature/dashboard
+2. feature/ticket
