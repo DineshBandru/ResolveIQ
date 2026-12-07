@@ -1,0 +1,365 @@
+/* Tickets Page Specific Styles */
+
+.tickets-page .table-responsive {
+    overflow-x: auto;
+}
+
+.tickets-page .table {
+    margin-bottom: 0;
+    white-space: nowrap;
+}
+
+.tickets-page .table thead {
+    background-color: var(--background);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+}
+
+.tickets-page .table thead th {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    padding: 12px;
+    border-bottom: 2px solid var(--border);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tickets-page .table tbody td {
+    padding: 12px;
+    vertical-align: middle;
+    font-size: 14px;
+    color: var(--text);
+}
+
+.tickets-page .table tbody tr {
+    transition: background-color 0.2s ease;
+}
+
+.tickets-page .table tbody tr:hover {
+    background-color: var(--background);
+}
+
+/* Ticket ID Column */
+.tickets-page .ticket-id {
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    color: var(--primary);
+    cursor: pointer;
+    text-decoration: none;
+    transition: color 0.2s ease;
+}
+
+.tickets-page .ticket-id:hover {
+    color: var(--primary-hover);
+    text-decoration: underline;
+}
+
+/* Priority Badges */
+.tickets-page .badge-priority {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tickets-page .badge-priority.low {
+    background-color: #F1F5F9;
+    color: #475569;
+}
+
+.tickets-page .badge-priority.medium {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+}
+
+.tickets-page .badge-priority.high {
+    background-color: #FEF3C7;
+    color: #92400E;
+}
+
+.tickets-page .badge-priority.critical {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+/* Status Badges */
+.tickets-page .badge-status {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.tickets-page .badge-status.open {
+    background-color: #DBEAFE;
+    color: #1E40AF;
+}
+
+.tickets-page .badge-status.in-progress {
+    background-color: #EDE9FE;
+    color: #6D28D9;
+}
+
+.tickets-page .badge-status.resolved {
+    background-color: #DCFCE7;
+    color: #15803D;
+}
+
+.tickets-page .badge-status.overdue {
+    background-color: #FEE2E2;
+    color: #B91C1C;
+}
+
+/* Category Badge */
+.tickets-page .badge-category {
+    display: inline-block;
+    padding: 4px 8px;
+    background-color: var(--background);
+    color: var(--muted);
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Deadline Column */
+.tickets-page .deadline-cell {
+    font-size: 14px;
+}
+
+.tickets-page .deadline-date {
+    display: block;
+    color: var(--text);
+}
+
+.tickets-page .deadline-time {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.tickets-page .deadline-overdue {
+    color: var(--danger);
+    font-weight: 600;
+}
+
+/* Action Buttons */
+.tickets-page .action-buttons {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.tickets-page .btn-action {
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    border-radius: 6px;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.tickets-page .btn-view {
+    background-color: var(--background);
+    color: var(--text);
+    border: 1px solid var(--border);
+}
+
+.tickets-page .btn-view:hover {
+    background-color: var(--primary);
+    color: white;
+    border-color: var(--primary);
+}
+
+.tickets-page .btn-progress {
+    background-color: var(--progress);
+    color: white;
+    border: 1px solid var(--progress);
+}
+
+.tickets-page .btn-progress:hover {
+    background-color: #6D28D9;
+    border-color: #6D28D9;
+}
+
+.tickets-page .btn-resolve {
+    background-color: var(--success);
+    color: white;
+    border: 1px solid var(--success);
+}
+
+.tickets-page .btn-resolve:hover {
+    background-color: #15803D;
+    border-color: #15803D;
+}
+
+.tickets-page .btn-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Empty State */
+.tickets-page .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+}
+
+.tickets-page .empty-icon {
+    font-size: 64px;
+    margin-bottom: 20px;
+    opacity: 0.5;
+}
+
+.tickets-page .empty-state h3 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 10px;
+}
+
+.tickets-page .empty-state p {
+    font-size: 16px;
+    color: var(--muted);
+    margin-bottom: 20px;
+}
+
+/* Modal Styles */
+.tickets-page .modal-content {
+    border-radius: 12px;
+    border: 1px solid var(--border);
+}
+
+.tickets-page .modal-header {
+    background-color: var(--background);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 24px;
+}
+
+.tickets-page .modal-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+}
+
+.tickets-page .modal-body {
+    padding: 24px;
+}
+
+.tickets-page .detail-row {
+    display: flex;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.tickets-page .detail-row:last-child {
+    border-bottom: none;
+}
+
+.tickets-page .detail-label {
+    font-weight: 600;
+    color: var(--text);
+    min-width: 140px;
+    font-size: 14px;
+}
+
+.tickets-page .detail-value {
+    color: var(--text);
+    font-size: 14px;
+    flex: 1;
+}
+
+.tickets-page .detail-description {
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    line-height: 1.6;
+}
+
+/* Filters Section */
+.tickets-page .form-label {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+}
+
+/* Success Alert */
+.tickets-page .alert {
+    border-radius: 8px;
+    margin-bottom: 24px;
+}
+
+/* Responsive Design */
+@media (max-width: 991px) {
+    .tickets-page .table {
+        font-size: 13px;
+    }
+    
+    .tickets-page .table thead th,
+    .tickets-page .table tbody td {
+        padding: 10px;
+    }
+    
+    .tickets-page .btn-action {
+        padding: 4px 8px;
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 767px) {
+    .tickets-page .action-buttons {
+        flex-direction: column;
+        gap: 4px;
+    }
+    
+    .tickets-page .btn-action {
+        width: 100%;
+        font-size: 11px;
+    }
+    
+    .tickets-page .table thead th,
+    .tickets-page .table tbody td {
+        padding: 8px;
+        font-size: 12px;
+    }
+    
+    .tickets-page .badge-priority,
+    .tickets-page .badge-status,
+    .tickets-page .badge-category {
+        font-size: 10px;
+        padding: 3px 6px;
+    }
+}
+
+/* Loading State */
+.tickets-page .loading-spinner {
+    text-align: center;
+    padding: 40px;
+    color: var(--muted);
+}
+
+/* Truncate long text */
+.tickets-page .text-truncate-custom {
+    max-width: 200px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@media (max-width: 1200px) {
+    .tickets-page .text-truncate-custom {
+        max-width: 150px;
+    }
+}
+
+@media (max-width: 991px) {
+    .tickets-page .text-truncate-custom {
+        max-width: 120px;
+    }
+}
