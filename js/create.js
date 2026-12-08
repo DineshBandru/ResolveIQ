@@ -169,8 +169,10 @@ function handleFormSubmit(event) {
     const createdAt = new Date();
     const dueAt = new Date(createdAt.getTime() + slaHours * 60 * 60 * 1000);
 
-    // Generate unique ID
-    const id = "TKT-" + crypto.randomUUID();
+    // Generate unique ID (with fallback from dashboard.js if outside localhost/HTTPS)
+    const id = typeof generateTicketId === "function"
+        ? generateTicketId()
+        : "TKT-" + crypto.randomUUID();
 
     // Create ticket object
     const ticket = {
@@ -188,7 +190,10 @@ function handleFormSubmit(event) {
     };
 
     // Save ticket
-    addTicket(ticket);
+    if (!addTicket(ticket)) {
+        alert("Unable to save ticket to browser storage. Please check storage permissions and try again.");
+        return;
+    }
 
     // Redirect to tickets page
     window.location.href = "tickets.html?created=1";

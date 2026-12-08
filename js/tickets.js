@@ -28,8 +28,15 @@ function initTicketsPage() {
     renderTickets();
 
     // Setup page refresh listeners
-    window.addEventListener('pageshow', renderTickets);
-    window.addEventListener('storage', renderTickets);
+    const storageKey = typeof STORAGE_KEY !== 'undefined' ? STORAGE_KEY : 'resolveiq_tickets';
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) renderTickets();
+    });
+    window.addEventListener('storage', (event) => {
+        if (event.key === null || event.key === storageKey) {
+            renderTickets();
+        }
+    });
 }
 
 /**
@@ -130,7 +137,7 @@ function renderTickets() {
 
         // Sort tickets by creation date (newest first)
         filteredTickets.sort((a, b) => {
-            return new Date(b.createdAt) - new Date(a.createdAt);
+            return (Date.parse(b.createdAt) || 0) - (Date.parse(a.createdAt) || 0);
         });
 
         // Render each ticket
@@ -149,16 +156,18 @@ function renderTickets() {
  */
 function filterTickets(tickets) {
     return tickets.filter(ticket => {
+        if (!ticket || typeof ticket !== 'object') return false;
+
         // Search filter
         if (currentFilters.search) {
             const searchLower = currentFilters.search;
-            const matchesSearch = 
-                ticket.id.toLowerCase().includes(searchLower) ||
-                ticket.employeeName.toLowerCase().includes(searchLower) ||
-                ticket.title.toLowerCase().includes(searchLower) ||
-                ticket.category.toLowerCase().includes(searchLower) ||
-                ticket.assignedTo.toLowerCase().includes(searchLower);
-            
+            const matchesSearch =
+                String(ticket.id || '').toLowerCase().includes(searchLower) ||
+                String(ticket.employeeName || '').toLowerCase().includes(searchLower) ||
+                String(ticket.title || '').toLowerCase().includes(searchLower) ||
+                String(ticket.category || '').toLowerCase().includes(searchLower) ||
+                String(ticket.assignedTo || '').toLowerCase().includes(searchLower);
+
             if (!matchesSearch) return false;
         }
 
@@ -176,86 +185,98 @@ function filterTickets(tickets) {
     });
 }
 
-/**
- * Create a table row for a ticket
- */
-function createTicketRow(ticket) {
-    const row = document.createElement('tr');
-    
-    const isOverdue = isTicketOverdue(ticket);
-    
-    row.innerHTML = `
-        <td>
-            <a href="#" class="ticket-id" data-ticket-id="${ticket.id}">${ticket.id}</a>
-        </td>
-        <td>
-            <span class="text-truncate-custom" title="${ticket.employeeName}">${ticket.employeeName}</span>
-        </td>
-        <td>
-            <span class="text-truncate-custom" title="${ticket.title}">${ticket.title}</span>
-        </td>
-        <td>
-            <span class="badge-category">${ticket.category}</span>
-        </td>
-        <td>
-            ${getPriorityBadge(ticket.priority)}
-        </td>
-        <td>
-            <span class="text-truncate-custom" title="${ticket.assignedTo}">${ticket.assignedTo}</span>
-        </td>
-        <td>
-            ${getStatusBadge(ticket.status, isOverdue)}
-        </td>
-        <td>
-            ${formatDeadline(ticket.dueAt, isOverdue)}
-        </td>
-        <td>
-            <div class="action-buttons">
-                ${getActionButtons(ticket, isOverdue)}
-            </div>
-        </td>
-    `;
-
-    // Add event listener for ticket ID link
-    const ticketIdLink = row.querySelector('.ticket-id');
-    if (ticketIdLink) {
-        ticketIdLink.addEventListener('click', (e) => {
-            e.preventDefault();
-            showTicketDetails(ticket);
-        });
-    }
-
-    // Add event listeners for action buttons
-    setupActionButtons(row, ticket);
-
-    return row;
+function createTruncatedCell(value) {
+    const td = document.createElement('td');
+    const span = document.createElement('span');
+    const text = String(value || '—');
+    span.className = 'text-truncate-custom';
+    span.title = text;
+    span.textContent = text;
+    td.appendChild(span);
+    return td;
 }
 
 /**
- * Setup action button event listeners
+ * Create a table row for a ticket safely using textContent
  */
-function setupActionButtons(row, ticket) {
-    const viewBtn = row.querySelector('.btn-view');
-    const progressBtn = row.querySelector('.btn-progress');
-    const resolveBtn = row.querySelector('.btn-resolve');
+function createTicketRow(ticket) {
+    const row = document.createElement('tr');
+    const overdue = isTicketOverdue(ticket);
 
-    if (viewBtn) {
-        viewBtn.addEventListener('click', () => {
-            showTicketDetails(ticket);
-        });
+    // ID cell
+    const idCell = document.createElement('td');
+    const idLink = document.createElement('a');
+    idLink.href = '#';
+    idLink.className = 'ticket-id';
+    idLink.dataset.ticketId = String(ticket.id || '');
+    idLink.textContent = String(ticket.id || '—');
+    idLink.addEventListener('click', (e) => {
+        e.preventDefault();
+        showTicketDetails(ticket);
+    });
+    idCell.appendChild(idLink);
+
+    // Employee & Title cells
+    const empCell = createTruncatedCell(ticket.employeeName);
+    const titleCell = createTruncatedCell(ticket.title);
+
+    // Category cell
+    const categoryCell = document.createElement('td');
+    const categorySpan = document.createElement('span');
+    categorySpan.className = 'badge-category';
+    categorySpan.textContent = String(ticket.category || 'OTHER');
+    categoryCell.appendChild(categorySpan);
+
+    // Priority cell
+    const priorityCell = document.createElement('td');
+    priorityCell.appendChild(createPriorityBadgeEl(ticket.priority));
+
+    // Engineer cell
+    const engineerCell = createTruncatedCell(ticket.assignedTo);
+
+    // Status cell
+    const statusCell = document.createElement('td');
+    statusCell.appendChild(createStatusBadgeEl(ticket.status, overdue));
+
+    // Deadline cell
+    const deadlineCell = document.createElement('td');
+    deadlineCell.appendChild(createDeadlineEl(ticket.dueAt, overdue));
+
+    // Actions cell
+    const actionsCell = document.createElement('td');
+    const actionsWrap = document.createElement('div');
+    actionsWrap.className = 'action-buttons';
+
+    const viewBtn = document.createElement('button');
+    viewBtn.type = 'button';
+    viewBtn.className = 'btn btn-action btn-view';
+    viewBtn.textContent = 'View';
+    viewBtn.addEventListener('click', () => showTicketDetails(ticket));
+    actionsWrap.appendChild(viewBtn);
+
+    if (ticket.status === 'OPEN') {
+        const progressBtn = document.createElement('button');
+        progressBtn.type = 'button';
+        progressBtn.className = 'btn btn-action btn-progress';
+        progressBtn.textContent = 'Start';
+        progressBtn.addEventListener('click', () => updateTicketStatusHandler(ticket.id, 'IN_PROGRESS'));
+        actionsWrap.appendChild(progressBtn);
+    } else if (ticket.status === 'IN_PROGRESS') {
+        const resolveBtn = document.createElement('button');
+        resolveBtn.type = 'button';
+        resolveBtn.className = 'btn btn-action btn-resolve';
+        resolveBtn.textContent = 'Resolve';
+        resolveBtn.addEventListener('click', () => updateTicketStatusHandler(ticket.id, 'RESOLVED'));
+        actionsWrap.appendChild(resolveBtn);
     }
 
-    if (progressBtn) {
-        progressBtn.addEventListener('click', () => {
-            updateTicketStatusHandler(ticket.id, 'IN_PROGRESS');
-        });
-    }
+    actionsCell.appendChild(actionsWrap);
+    row.append(
+        idCell, empCell, titleCell, categoryCell,
+        priorityCell, engineerCell, statusCell, deadlineCell, actionsCell
+    );
 
-    if (resolveBtn) {
-        resolveBtn.addEventListener('click', () => {
-            updateTicketStatusHandler(ticket.id, 'RESOLVED');
-        });
-    }
+    return row;
 }
 
 /**
@@ -297,26 +318,36 @@ function showToast(message) {
     }, 3000);
 }
 
-/**
- * Get priority badge HTML
- */
-function getPriorityBadge(priority) {
-    const priorityClass = priority.toLowerCase();
-    const priorityText = priority.charAt(0) + priority.slice(1).toLowerCase();
-    return `<span class="badge-priority ${priorityClass}">${priorityText}</span>`;
+const TICKET_PRIORITIES = new Set(['low', 'medium', 'high', 'critical']);
+const TICKET_STATUS_CLASSES = new Set(['open', 'in-progress', 'resolved', 'overdue']);
+
+function createPriorityBadgeEl(priority) {
+    const raw = String(priority || 'UNKNOWN');
+    const priorityClass = raw.toLowerCase();
+    const priorityText = raw.charAt(0) + raw.slice(1).toLowerCase();
+    const span = document.createElement('span');
+    span.className = TICKET_PRIORITIES.has(priorityClass)
+        ? `badge-priority ${priorityClass}`
+        : 'badge-priority';
+    span.textContent = priorityText;
+    return span;
 }
 
-/**
- * Get status badge HTML
- */
-function getStatusBadge(status, isOverdue) {
-    if (isOverdue && status !== 'RESOLVED') {
-        return '<span class="badge-status overdue">Overdue</span>';
+function createStatusBadgeEl(status, overdue) {
+    const span = document.createElement('span');
+    if (overdue && status !== 'RESOLVED') {
+        span.className = 'badge-status overdue';
+        span.textContent = 'Overdue';
+        return span;
     }
-    
-    const statusClass = status.toLowerCase().replace('_', '-');
-    const statusText = formatStatusText(status);
-    return `<span class="badge-status ${statusClass}">${statusText}</span>`;
+
+    const raw = String(status || 'UNKNOWN');
+    const statusClass = raw.toLowerCase().replace('_', '-');
+    span.className = TICKET_STATUS_CLASSES.has(statusClass)
+        ? `badge-status ${statusClass}`
+        : 'badge-status';
+    span.textContent = formatStatusText(raw);
+    return span;
 }
 
 /**
@@ -339,117 +370,98 @@ function formatStatusText(status) {
  * Check if ticket is overdue
  */
 function isTicketOverdue(ticket) {
-    if (ticket.status === 'RESOLVED') {
+    if (!ticket || ticket.status === 'RESOLVED' || !ticket.dueAt) {
         return false;
     }
-    return new Date() > new Date(ticket.dueAt);
+    const due = new Date(ticket.dueAt).getTime();
+    return !Number.isNaN(due) && Date.now() > due;
 }
 
-/**
- * Format deadline for display
- */
-function formatDeadline(dueAt, isOverdue) {
+function createDeadlineEl(dueAt, overdue) {
+    const wrap = document.createElement('div');
+    wrap.className = overdue ? 'deadline-cell deadline-overdue' : 'deadline-cell';
+
     const date = new Date(dueAt);
-    const dateStr = date.toLocaleDateString('en-US', { 
-        month: 'short', 
-        day: 'numeric', 
-        year: 'numeric' 
-    });
-    const timeStr = date.toLocaleTimeString('en-US', { 
-        hour: '2-digit', 
-        minute: '2-digit' 
-    });
-    
-    const className = isOverdue ? 'deadline-overdue' : '';
-    
-    return `
-        <div class="deadline-cell ${className}">
-            <span class="deadline-date">${dateStr}</span>
-            <span class="deadline-time">${timeStr}</span>
-        </div>
-    `;
-}
-
-/**
- * Get action buttons based on ticket status
- */
-function getActionButtons(ticket, isOverdue) {
-    let buttons = '<button class="btn btn-action btn-view">View</button>';
-    
-    if (ticket.status === 'OPEN') {
-        buttons += '<button class="btn btn-action btn-progress">Start</button>';
-    } else if (ticket.status === 'IN_PROGRESS') {
-        buttons += '<button class="btn btn-action btn-resolve">Resolve</button>';
+    if (Number.isNaN(date.getTime())) {
+        wrap.textContent = '—';
+        return wrap;
     }
-    
-    return buttons;
+
+    const dateSpan = document.createElement('span');
+    dateSpan.className = 'deadline-date';
+    dateSpan.textContent = date.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    });
+
+    const timeSpan = document.createElement('span');
+    timeSpan.className = 'deadline-time';
+    timeSpan.textContent = date.toLocaleTimeString('en-US', {
+        hour: '2-digit',
+        minute: '2-digit'
+    });
+
+    wrap.append(dateSpan, timeSpan);
+    return wrap;
+}
+
+function createDetailRow(labelText, content, valueClass) {
+    const row = document.createElement('div');
+    row.className = 'detail-row';
+
+    const label = document.createElement('span');
+    label.className = 'detail-label';
+    label.textContent = labelText;
+
+    const value = document.createElement('span');
+    value.className = valueClass ? `detail-value ${valueClass}` : 'detail-value';
+    if (content instanceof Node) {
+        value.appendChild(content);
+    } else {
+        value.textContent = String(content ?? '—');
+    }
+
+    row.append(label, value);
+    return row;
+}
+
+function formatDateTime(value) {
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '—';
+    return date.toLocaleString('en-US', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+    });
 }
 
 /**
- * Show ticket details in modal
+ * Show ticket details in modal safely using textContent
  */
 function showTicketDetails(ticket) {
     const modalBody = document.getElementById('ticketDetailsBody');
     if (!modalBody) return;
 
-    const isOverdue = isTicketOverdue(ticket);
-    const createdDate = new Date(ticket.createdAt);
-    const dueDate = new Date(ticket.dueAt);
+    const overdue = isTicketOverdue(ticket);
+    const categoryBadge = document.createElement('span');
+    categoryBadge.className = 'badge-category';
+    categoryBadge.textContent = String(ticket.category || 'OTHER');
 
-    modalBody.innerHTML = `
-        <div class="detail-row">
-            <span class="detail-label">Ticket ID:</span>
-            <span class="detail-value">${ticket.id}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Employee Name:</span>
-            <span class="detail-value">${ticket.employeeName}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Incident Title:</span>
-            <span class="detail-value">${ticket.title}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Description:</span>
-            <span class="detail-value detail-description">${ticket.description}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Category:</span>
-            <span class="detail-value"><span class="badge-category">${ticket.category}</span></span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Urgency:</span>
-            <span class="detail-value">${ticket.urgency}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Priority:</span>
-            <span class="detail-value">${getPriorityBadge(ticket.priority)}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Assigned Engineer:</span>
-            <span class="detail-value">${ticket.assignedTo}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Status:</span>
-            <span class="detail-value">${getStatusBadge(ticket.status, isOverdue)}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Created At:</span>
-            <span class="detail-value">${createdDate.toLocaleString('en-US', { 
-                dateStyle: 'medium', 
-                timeStyle: 'short' 
-            })}</span>
-        </div>
-        <div class="detail-row">
-            <span class="detail-label">Due At:</span>
-            <span class="detail-value ${isOverdue ? 'deadline-overdue' : ''}">${dueDate.toLocaleString('en-US', { 
-                dateStyle: 'medium', 
-                timeStyle: 'short' 
-            })}</span>
-        </div>
-    `;
+    modalBody.innerHTML = '';
+    modalBody.append(
+        createDetailRow('Ticket ID:', ticket.id),
+        createDetailRow('Employee Name:', ticket.employeeName),
+        createDetailRow('Incident Title:', ticket.title),
+        createDetailRow('Description:', ticket.description, 'detail-description'),
+        createDetailRow('Category:', categoryBadge),
+        createDetailRow('Urgency:', ticket.urgency),
+        createDetailRow('Priority:', createPriorityBadgeEl(ticket.priority)),
+        createDetailRow('Assigned Engineer:', ticket.assignedTo),
+        createDetailRow('Status:', createStatusBadgeEl(ticket.status, overdue)),
+        createDetailRow('Created At:', formatDateTime(ticket.createdAt)),
+        createDetailRow('Due At:', formatDateTime(ticket.dueAt), overdue ? 'deadline-overdue' : '')
+    );
 
-    // Show modal using Bootstrap
     const modal = new bootstrap.Modal(document.getElementById('ticketDetailsModal'));
     modal.show();
 }
